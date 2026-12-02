@@ -336,21 +336,6 @@ export default function TestFlow() {
           {/* Metric Cards */}
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             {/* Day Streak */}
-            <div className="bg-purple-100 rounded-lg p-4 text-center">
-              {progressLoading ? (
-                <div className="animate-pulse">
-                  <div className="h-8 bg-purple-200 rounded mb-1"></div>
-                  <div className="h-4 bg-purple-200 rounded"></div>
-                </div>
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-purple-600 mb-1">{weeklyProgress.dayStreak}</div>
-                  <div className="text-sm text-purple-600 font-medium">Day Streak</div>
-                </>
-              )}
-            </div>
-            
-            {/* Completed */}
             <div className="bg-green-100 rounded-lg p-4 text-center">
               {progressLoading ? (
                 <div className="animate-pulse">
@@ -359,43 +344,13 @@ export default function TestFlow() {
                 </div>
               ) : (
                 <>
-                  <div className="text-3xl font-bold text-green-600 mb-1">{weeklyProgress.completed}</div>
-                  <div className="text-sm text-green-600 font-medium">Completed</div>
+                  <div className="text-3xl font-bold text-green-600 mb-1">{weeklyProgress.dayStreak}</div>
+                  <div className="text-sm text-green-600 font-medium">Day Streak</div>
                 </>
               )}
             </div>
             
-            {/* Progress */}
-            <div className="bg-purple-100 rounded-lg p-4 text-center">
-              {progressLoading ? (
-                <div className="animate-pulse">
-                  <div className="h-8 bg-purple-200 rounded mb-1"></div>
-                  <div className="h-4 bg-purple-200 rounded"></div>
-                </div>
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-purple-600 mb-1">{weeklyProgress.progress}%</div>
-                  <div className="text-sm text-purple-600 font-medium">Progress</div>
-                </>
-              )}
-            </div>
-            
-            {/* Rank */}
-            <div className="bg-yellow-100 rounded-lg p-4 text-center">
-              {progressLoading ? (
-                <div className="animate-pulse">
-                  <div className="h-8 bg-yellow-200 rounded mb-1"></div>
-                  <div className="h-4 bg-yellow-200 rounded"></div>
-                </div>
-              ) : (
-                <>
-                  <div className="text-3xl font-bold text-orange-600 mb-1">{weeklyProgress.rank}</div>
-                  <div className="text-sm text-orange-600 font-medium">Rank</div>
-                </>
-              )}
-            </div>
-            
-            {/* Points */}
+            {/* Completed */}
             <div className="bg-blue-100 rounded-lg p-4 text-center">
               {progressLoading ? (
                 <div className="animate-pulse">
@@ -404,8 +359,53 @@ export default function TestFlow() {
                 </div>
               ) : (
                 <>
-                  <div className="text-3xl font-bold text-blue-600 mb-1">{weeklyProgress.points}</div>
-                  <div className="text-sm text-blue-600 font-medium">Points</div>
+                  <div className="text-3xl font-bold text-blue-600 mb-1">{weeklyProgress.completed}</div>
+                  <div className="text-sm text-blue-600 font-medium">Completed</div>
+                </>
+              )}
+            </div>
+            
+            {/* Progress */}
+            <div className="bg-green-100 rounded-lg p-4 text-center">
+              {progressLoading ? (
+                <div className="animate-pulse">
+                  <div className="h-8 bg-green-200 rounded mb-1"></div>
+                  <div className="h-4 bg-green-200 rounded"></div>
+                </div>
+              ) : (
+                <>
+                  <div className="text-3xl font-bold text-green-600 mb-1">{weeklyProgress.progress}%</div>
+                  <div className="text-sm text-green-600 font-medium">Progress</div>
+                </>
+              )}
+            </div>
+            
+            {/* Rank */}
+            <div className="bg-blue-100 rounded-lg p-4 text-center">
+              {progressLoading ? (
+                <div className="animate-pulse">
+                  <div className="h-8 bg-blue-200 rounded mb-1"></div>
+                  <div className="h-4 bg-blue-200 rounded"></div>
+                </div>
+              ) : (
+                <>
+                  <div className="text-3xl font-bold text-blue-600 mb-1">{weeklyProgress.rank}</div>
+                  <div className="text-sm text-blue-600 font-medium">Rank</div>
+                </>
+              )}
+            </div>
+            
+            {/* Points */}
+            <div className="bg-green-100 rounded-lg p-4 text-center">
+              {progressLoading ? (
+                <div className="animate-pulse">
+                  <div className="h-8 bg-green-200 rounded mb-1"></div>
+                  <div className="h-4 bg-green-200 rounded"></div>
+                </div>
+              ) : (
+                <>
+                  <div className="text-3xl font-bold text-green-600 mb-1">{weeklyProgress.points}</div>
+                  <div className="text-sm text-green-600 font-medium">Points</div>
                 </>
               )}
             </div>
