@@ -68,17 +68,17 @@ export default function Login() {
       {/* Feature Cards */}
       <div className="hidden lg:block absolute left-12 top-1/2 -translate-y-1/2 space-y-6">
         <div className="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg transform hover:-translate-y-1 transition-all duration-300 w-64">
-          <div className="bg-indigo-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-            <Code2 className="h-6 w-6 text-indigo-600" />
+          <div className="bg-green-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+            <Code2 className="h-6 w-6 text-green-600" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Practice Coding</h3>
+          <h3 className="text-lg font-bold text-green-700 mb-2">Practice Coding</h3>
           <p className="text-sm text-gray-600">Enhance your skills with our curated collection of coding challenges.</p>
         </div>
         <div className="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg transform hover:-translate-y-1 transition-all duration-300 w-64">
-          <div className="bg-emerald-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-            <BookOpen className="h-6 w-6 text-emerald-600" />
+          <div className="bg-blue-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+            <BookOpen className="h-6 w-6 text-blue-600" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Learn & Grow</h3>
+          <h3 className="text-lg font-bold text-blue-700 mb-2">Learn & Grow</h3>
           <p className="text-sm text-gray-600">Access comprehensive learning materials and improve your knowledge.</p>
         </div>
       </div>
@@ -86,17 +86,17 @@ export default function Login() {
       {/* Feature Cards - Right Side */}
       <div className="hidden lg:block absolute right-12 top-1/2 -translate-y-1/2 space-y-6">
         <div className="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg transform hover:-translate-y-1 transition-all duration-300 w-64">
-          <div className="bg-violet-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-            <Users className="h-6 w-6 text-violet-600" />
+          <div className="bg-blue-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+            <Users className="h-6 w-6 text-blue-600" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Join Community</h3>
+          <h3 className="text-lg font-bold text-blue-700 mb-2">Join Community</h3>
           <p className="text-sm text-gray-600">Connect with fellow learners and share your coding journey.</p>
         </div>
         <div className="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg transform hover:-translate-y-1 transition-all duration-300 w-64">
-          <div className="bg-amber-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-            <Code2 className="h-6 w-6 text-amber-600" />
+          <div className="bg-green-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
+            <Code2 className="h-6 w-6 text-green-600" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Track Progress</h3>
+          <h3 className="text-lg font-bold text-green-700 mb-2">Track Progress</h3>
           <p className="text-sm text-gray-600">Monitor your learning progress and achievements.</p>
         </div>
       </div>

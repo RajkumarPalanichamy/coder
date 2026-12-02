@@ -712,16 +712,25 @@ export default function LevelProblemsPage() {
 
               {/* Problem Statement */}
               <div className="mb-6">
-                <h4 className="text-lg font-semibold mb-3 text-blue-600">Problem Statement</h4>
+                <h4 className="text-lg font-bold mb-3 text-green-600">Problem Statement</h4>
                 <div className="bg-gray-50 border border-gray-200 p-4 rounded-lg">
-                  <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{currentProblem.description}</p>
+                  <div className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                    {String(currentProblem.description || '').split(/\r?\n/).map((line, i) => {
+                      const m = line.match(/^(\s*(?:sample\s+)?(?:input|output)(?:\s+format)?\s*:)(.*)$/i);
+                      return (
+                        <div key={i}>
+                          {m ? (<><span className="text-blue-700 font-bold">{m[1]}</span>{m[2]}</>) : (line || ' ')}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
               {/* Constraints */}
               {currentProblem.constraints && (
                 <div className="mb-6">
-                  <h4 className="text-lg font-semibold mb-3 text-red-600">Constraints</h4>
+                  <h4 className="text-lg font-bold mb-3 text-green-600">Constraints</h4>
                   <div className="bg-gray-50 border border-gray-200 p-4 rounded-lg">
                     <p className="text-gray-700 font-mono whitespace-pre-wrap">{currentProblem.constraints}</p>
                   </div>
@@ -731,12 +740,12 @@ export default function LevelProblemsPage() {
               {/* Examples */}
               {currentProblem.examples && currentProblem.examples.length > 0 && (
                 <div className="mb-6">
-                  <h4 className="text-lg font-semibold mb-3 text-green-600">Examples</h4>
+                  <h4 className="text-lg font-bold mb-3 text-green-600">Examples</h4>
                   {currentProblem.examples.map((example, index) => (
                     <div key={index} className="bg-gray-50 border border-gray-200 p-4 rounded-lg mb-3">
                       <div className="space-y-2">
                         <div>
-                          <span className="text-blue-600 font-medium">Input:</span>
+                          <span className="text-blue-700 font-bold">Input:</span>
                           <pre className="text-gray-700 ml-2 mt-1 text-sm bg-white p-2 rounded border">
                             {example.input.split('\n').map((line, i) => (
                               <div key={i}>{line}</div>
@@ -744,7 +753,7 @@ export default function LevelProblemsPage() {
                           </pre>
                         </div>
                         <div>
-                          <span className="text-blue-600 font-medium">Output:</span>
+                          <span className="text-blue-700 font-bold">Output:</span>
                           <pre className="text-gray-700 ml-2 mt-1 text-sm bg-white p-2 rounded border">
                             {example.output.split('\n').map((line, i) => (
                               <div key={i}>{line}</div>
@@ -753,7 +762,7 @@ export default function LevelProblemsPage() {
                         </div>
                         {example.explanation && (
                           <div>
-                            <span className="text-blue-600 font-medium">Explanation:</span>
+                            <span className="text-blue-700 font-bold">Explanation:</span>
                             <pre className="text-gray-700 ml-2 mt-1 text-sm bg-white p-2 rounded border">
                               {example.explanation.split('\n').map((line, i) => (
                                 <div key={i}>{line}</div>
