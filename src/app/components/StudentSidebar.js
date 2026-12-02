@@ -301,10 +301,10 @@ export default function StudentSidebar({ onLogout }) {
         isCollapsed ? 'w-20' : 'w-20 md:w-72'
       }`}>
         {/* Logo / App Name */}
-        <div className="sticky top-0 z-10 flex items-center justify-center md:justify-start h-20 px-6 border-b border-gray-100 bg-green-600">
+        <div className="sticky top-0 z-10 flex items-center justify-center md:justify-start h-20 px-6 border-b border-gray-200 bg-white">
           <Image src="/logo.jpg" alt="Logo" width={40} height={40} className="h-10 w-10 rounded-lg shadow-lg" />
           {!isCollapsed && (
-            <span className="hidden md:inline ml-3 text-xl font-bold text-white tracking-tight">Zenith Mentor</span>
+            <span className="hidden md:inline ml-3 text-xl font-bold tracking-tight"><span className="text-green-600">Zenith</span> <span className="text-blue-700">Mentor</span></span>
           )}
         </div>
 

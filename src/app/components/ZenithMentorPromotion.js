@@ -79,7 +79,7 @@ const ZenithMentorPromotion = () => {
   return (
     <div className="bg-white rounded-2xl shadow-lg p-8 my-8">
       <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold text-indigo-600">Zenith Mentor</h1>
+        <h1 className="text-4xl font-bold"><span className="text-green-600">Zenith</span> <span className="text-blue-700">Mentor</span></h1>
         <p className="text-lg text-gray-600 mt-2">Your Gateway to a Your Career Potential!</p>
       </div>
 
@@ -108,7 +108,7 @@ const ZenithMentorPromotion = () => {
         <h2 className="text-2xl font-bold text-gray-800 mb-4">Our Courses</h2>
         <div className="space-y-6">
           <div>
-            <h3 className="text-xl font-semibold text-gray-700 mb-3">Technical Courses with DSA</h3>
+            <h3 className="text-xl font-semibold text-green-600 mb-3">Technical Courses with DSA</h3>
             <div className="flex flex-wrap gap-4">
               {technicalCourses.map((course, index) => (
                 <div key={index} className="flex items-center bg-gray-100 rounded-full px-4 py-2">
@@ -119,7 +119,7 @@ const ZenithMentorPromotion = () => {
             </div>
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-gray-700 mb-3">Full Stack Courses</h3>
+            <h3 className="text-xl font-semibold text-green-600 mb-3">Full Stack Courses</h3>
             <div className="flex flex-wrap gap-4">
               {fullStackCourses.map((course, index) => (
                 <div key={index} className="flex items-center bg-gray-100 rounded-full px-4 py-2">
@@ -130,7 +130,7 @@ const ZenithMentorPromotion = () => {
             </div>
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-gray-700 mb-3">Additional Courses</h3>
+            <h3 className="text-xl font-semibold text-green-600 mb-3">Additional Courses</h3>
             <div className="flex flex-wrap gap-4">
               {additionalCourses.map((course, index) => (
                 <div key={index} className="flex items-center bg-gray-100 rounded-full px-4 py-2">
@@ -141,7 +141,7 @@ const ZenithMentorPromotion = () => {
             </div>
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-gray-700 mb-3">Non-IT Department Courses</h3>
+            <h3 className="text-xl font-semibold text-green-600 mb-3">Non-IT Department Courses</h3>
             <div className="flex flex-wrap gap-4">
               {nonITCourses.map((course, index) => (
                 <div key={index} className="flex items-center bg-gray-100 rounded-full px-4 py-2">
@@ -152,7 +152,7 @@ const ZenithMentorPromotion = () => {
             </div>
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-gray-700 mb-3">Special Courses</h3>
+            <h3 className="text-xl font-semibold text-green-600 mb-3">Special Courses</h3>
             <div className="flex flex-wrap gap-4">
               {specialCourses.map((course, index) => (
                 <div key={index} className="flex items-center bg-gray-100 rounded-full px-4 py-2">
