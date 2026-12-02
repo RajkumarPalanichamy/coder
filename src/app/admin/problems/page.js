@@ -1,4 +1,5 @@
 "use client";
+import { formatLevel } from '@/lib/levels';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Edit, Trash2, Code2, FolderOpen, Target } from 'lucide-react';
@@ -304,7 +305,7 @@ export default function AdminProblemsPage() {
                   <p className="text-gray-600 mt-1">
                     Showing {language.toUpperCase()} problems
                     {category && ` - ${category}`}
-                    {level && ` - ${level === 'level1' ? 'Level 1' : level === 'level2' ? 'Level 2' : level === 'level3' ? 'Level 3' : level}`}
+                    {level && ` - ${formatLevel(level)}`}
                   </p>
                 )}
               </div>
@@ -421,7 +422,7 @@ export default function AdminProblemsPage() {
             <div className="text-center py-12 text-red-500">{error}</div>
           ) : problems.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
-              No problems found for {language.toUpperCase()} - {category} - {level === 'level1' ? 'Level 1' : level === 'level2' ? 'Level 2' : level === 'level3' ? 'Level 3' : level}.
+              No problems found for {language.toUpperCase()} - {category} - {formatLevel(level)}.
             </div>
           ) : (
             <div className="overflow-x-auto rounded shadow bg-white mt-4">
@@ -463,7 +464,7 @@ export default function AdminProblemsPage() {
                           problem.difficulty === 'level3' ? 'bg-red-100 text-red-800' :
                           'bg-gray-100 text-gray-800'
                         }`}>
-                          {problem.difficulty === 'level1' ? 'Level 1' : problem.difficulty === 'level2' ? 'Level 2' : problem.difficulty === 'level3' ? 'Level 3' : problem.difficulty}
+                          {formatLevel(problem.difficulty)}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-gray-700">{problem.category}</td>

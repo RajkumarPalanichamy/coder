@@ -1,4 +1,5 @@
 'use client';
+import { formatLevel } from '@/lib/levels';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -337,9 +338,7 @@ export default function ProblemPage() {
                   <span className="font-semibold text-gray-900">Difficulty</span>
                 </div>
                 <p className="text-2xl font-bold text-indigo-600">
-                  {problem.difficulty === 'level1' ? 'Level 1' : 
-                   problem.difficulty === 'level2' ? 'Level 2' : 
-                   problem.difficulty === 'level3' ? 'Level 3' : problem.difficulty}
+                  {formatLevel(problem.difficulty)}
                 </p>
               </div>
             </div>
@@ -410,7 +409,7 @@ export default function ProblemPage() {
                   <span>{problem.programmingLanguage}</span>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${getDifficultyColor(problem.difficulty)}`}>
-                  {problem.difficulty === 'level1' ? 'Level 1' : problem.difficulty === 'level2' ? 'Level 2' : problem.difficulty === 'level3' ? 'Level 3' : problem.difficulty}
+                  {formatLevel(problem.difficulty)}
                 </span>
               </div>
             </div>

@@ -1,4 +1,5 @@
 'use client';
+import { formatLevel } from '@/lib/levels';
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -211,8 +212,7 @@ export default function LevelSubmissionDetailsPage() {
               <p className="text-sm text-gray-500 mb-2">Level & Category</p>
               <div className="flex items-center space-x-2">
                 <span className={`px-2 py-1 text-xs rounded-full font-medium ${getLevelStyle(submission.level)}`}>
-                  {submission.level === 'level1' ? 'Level 1' :
-                   submission.level === 'level2' ? 'Level 2' : 'Level 3'}
+                  {formatLevel(submission.level)}
                 </span>
                 <span className="text-sm font-medium">{submission.category}</span>
               </div>

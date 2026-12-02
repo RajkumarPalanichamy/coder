@@ -27,8 +27,9 @@ const problemSchema = new mongoose.Schema({
   },
   difficulty: {
     type: String,
-    enum: ['level1', 'level2', 'level3'],
-    required: true
+    required: true,
+    trim: true,
+    maxlength: 50
   },
   category: {
     type: String,

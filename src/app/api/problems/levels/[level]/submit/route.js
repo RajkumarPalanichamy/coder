@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Problem from '@/models/Problem';
+import { isValidLevel, decodeLevelParam } from '@/lib/levels';
 import Submission, { LevelSubmission } from '@/models/Submission';
 import { getUserFromRequest } from '@/lib/auth';
 import { normalizeSubmissionLanguage, normalizeSubmissionCode } from '@/lib/submissionNormalize';
@@ -25,14 +26,14 @@ export async function POST(request, { params }) {
       userId = user.userId;
     }
 
-    const { level } = await params;
+    const level = decodeLevelParam((await params).level);
     const body = await request.json();
     const { language, category, problemSubmissions, autoSubmitted } = body;
 
     // Validate level
-    if (!['level1', 'level2', 'level3'].includes(level)) {
+    if (!isValidLevel(level)) {
       return NextResponse.json(
-        { error: 'Invalid level. Must be level1, level2, or level3' },
+        { error: 'Invalid level' },
         { status: 400 }
       );
     }
@@ -278,7 +279,7 @@ export async function GET(request, { params }) {
       userId = user.userId;
     }
 
-    const { level } = await params;
+    const level = decodeLevelParam((await params).level);
     const { searchParams } = new URL(request.url);
     const language = searchParams.get('language');
     const category = searchParams.get('category');

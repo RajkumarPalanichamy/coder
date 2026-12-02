@@ -1,3 +1,4 @@
+import { formatLevel } from '@/lib/levels';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { FolderOpen, Target, ChevronRight, ArrowLeft, Search, Filter, BarChart3, BookOpen } from 'lucide-react';
@@ -133,7 +134,7 @@ export default function ProblemFlow() {
 
   const handleLevelSelect = (level) => {
     setSelectedLevel(level);
-    router.push(`/dashboard/problems/level/${level}?language=${encodeURIComponent(selectedLanguage)}&category=${encodeURIComponent(selectedCategory)}`);
+    router.push(`/dashboard/problems/level/${encodeURIComponent(level)}?language=${encodeURIComponent(selectedLanguage)}&category=${encodeURIComponent(selectedCategory)}`);
   };
 
   const goBack = () => {
@@ -307,14 +308,12 @@ export default function ProblemFlow() {
           >
             <div className="bg-gradient-to-r from-green-500 to-green-700 p-4 text-white">
               <h3 className="text-lg font-semibold">
-                {levelData.level === 'level1' ? 'Level 1' : 
-                 levelData.level === 'level2' ? 'Level 2' : 
-                 levelData.level === 'level3' ? 'Level 3' : levelData.level}
+                {formatLevel(levelData.level)}
               </h3>
               <p className="text-sm opacity-90">
                 {levelData.level === 'level1' ? 'Beginner' : 
                  levelData.level === 'level2' ? 'Intermediate' : 
-                 levelData.level === 'level3' ? 'Advanced' : 'Unknown'}
+                 levelData.level === 'level3' ? 'Advanced' : /^level\d+$/i.test(levelData.level) ? 'Expert' : 'Custom Level'}
               </p>
             </div>
             <div className="p-4">

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Problem from '@/models/Problem';
+import { normalizeLevel, isValidLevel } from '@/lib/levels';
 
 export async function GET(request, { params }) {
   try {
@@ -52,7 +53,11 @@ export async function PUT(request, { params }) {
 
     problem.title = body.title;
     problem.description = body.description;
-    problem.difficulty = body.difficulty;
+    const level = normalizeLevel(body.difficulty);
+    if (!isValidLevel(level)) {
+      return NextResponse.json({ error: 'Difficulty level must be 1-50 characters' }, { status: 400 });
+    }
+    problem.difficulty = level;
     problem.category = body.category;
     problem.programmingLanguage = normalizeLanguage(body.language || body.programmingLanguage);
     problem.constraints = body.constraints;

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Problem from '@/models/Problem';
+import { normalizeLevel, isValidLevel } from '@/lib/levels';
 import { getUserFromRequest } from '@/lib/auth';
 
 export async function GET(request) {
@@ -62,7 +63,7 @@ export async function POST(request) {
     const { 
       title, 
       description, 
-      difficulty, 
+      difficulty: rawLevel, 
       category,
       language,
       constraints,
@@ -73,12 +74,18 @@ export async function POST(request) {
       tags 
     } = body;
 
+    const difficulty = normalizeLevel(rawLevel);
+
     // Validate required fields
     if (!title || !description || !difficulty || !category || !language || !starterCode) {
       return NextResponse.json(
         { error: 'Title, description, difficulty, category, language, and starter code are required' },
         { status: 400 }
       );
+    }
+
+    if (!isValidLevel(difficulty)) {
+      return NextResponse.json({ error: 'Difficulty level must be 1-50 characters' }, { status: 400 });
     }
 
     // Get user from request

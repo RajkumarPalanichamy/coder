@@ -80,7 +80,6 @@ const submissionSchema = new mongoose.Schema({
   levelInfo: {
     level: {
       type: String,
-      enum: ['level1', 'level2', 'level3', null],
       default: null
     },
     category: {
@@ -141,7 +140,6 @@ const levelSubmissionSchema = new mongoose.Schema({
   },
   level: {
     type: String,
-    enum: ['level1', 'level2', 'level3'],
     required: true
   },
   category: {

@@ -1,3 +1,4 @@
+import { formatLevel } from '@/lib/levels';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen } from 'lucide-react';
@@ -46,7 +47,7 @@ export default function RecentProblems() {
                     problem.difficulty === 'level2' ? 'bg-yellow-100 text-yellow-800' :
                     'bg-red-100 text-red-800'
                   }`}>
-                    {problem.difficulty === 'level1' ? 'Level 1' : problem.difficulty === 'level2' ? 'Level 2' : 'Level 3'}
+                    {formatLevel(problem.difficulty)}
                   </span>
                   <div className="flex flex-col items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-semibold capitalize">
                     {getLanguageImage(problem.language)}

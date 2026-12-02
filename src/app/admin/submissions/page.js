@@ -1,4 +1,5 @@
 'use client';
+import { formatLevel } from '@/lib/levels';
 import { useEffect, useState } from 'react';
 import { 
   CheckCircle, 
@@ -657,8 +658,7 @@ export default function AdminSubmissionsPage() {
                               submission.level === 'level2' ? 'bg-yellow-100 text-yellow-800' :
                               'bg-red-100 text-red-800'
                             }`}>
-                              {submission.level === 'level1' ? 'Level 1' :
-                               submission.level === 'level2' ? 'Level 2' : 'Level 3'}
+                              {formatLevel(submission.level)}
                             </span>
                           </td>
                           <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900">

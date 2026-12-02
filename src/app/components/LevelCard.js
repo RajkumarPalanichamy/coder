@@ -1,3 +1,4 @@
+import { formatLevel } from '@/lib/levels';
 import { Award, Star, Trophy, Target } from 'lucide-react';
 
 const getLevelIcon = (level) => {
@@ -35,7 +36,7 @@ const formatLevelName = (level) => {
     case 'level3':
       return 'Level 3';
     default:
-      return level;
+      return formatLevel(level);
   }
 };
 
@@ -48,7 +49,7 @@ const getLevelDescription = (level) => {
     case 'level3':
       return 'Advanced';
     default:
-      return 'Unknown';
+      return /^level\d+$/i.test(level) ? 'Expert' : 'Custom Level';
   }
 };
 

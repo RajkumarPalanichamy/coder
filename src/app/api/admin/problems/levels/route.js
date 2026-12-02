@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Problem from '@/models/Problem';
+import { compareLevels } from '@/lib/levels';
 import { getUserFromRequest } from '@/lib/auth';
 
 export async function GET(request) {
@@ -51,11 +52,8 @@ export async function GET(request) {
       })
     );
 
-    // Sort levels in order: level1, level2, level3
-    const levelOrder = ['level1', 'level2', 'level3'];
-    const sortedLevels = levelsWithCounts.sort((a, b) => 
-      levelOrder.indexOf(a.level) - levelOrder.indexOf(b.level)
-    );
+    // Sort levels: numeric levels (level1, level2, ...) first, then custom levels
+    const sortedLevels = levelsWithCounts.sort((a, b) => compareLevels(a.level, b.level));
 
     return NextResponse.json({ levels: sortedLevels });
   } catch (error) {

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Plus, ArrowLeft, Code2, Trash2, AlertCircle, CheckCircle2, FileCode, BookOpen, Hash, Info, Lock, PlusCircle } from 'lucide-react';
 import AdminSidebar from '../../../components/AdminSidebar';
+import { PRESET_LEVELS, normalizeLevel, formatLevel } from '@/lib/levels';
 
 export default function AdminProblemCreatePage() {
   const [formData, setFormData] = useState({
@@ -21,6 +22,7 @@ export default function AdminProblemCreatePage() {
     testCases: [{ input: '', output: '', isHidden: false }],
     timeLimit: 1, // minutes
   });
+  const [levelInput, setLevelInput] = useState('Level 1');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -212,17 +214,44 @@ export default function AdminProblemCreatePage() {
                       <label htmlFor="difficulty" className="block text-sm font-medium text-gray-700 mb-1">
                         Difficulty Level
                       </label>
-                      <select
-                        id="difficulty"
-                        name="difficulty"
-                        value={formData.difficulty}
-                        onChange={handleChange}
-                        className="block w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-colors text-gray-900"
-                      >
-                        <option value="level1">Level 1</option>
-                        <option value="level2">Level 2</option>
-                        <option value="level3">Level 3</option>
-                      </select>
+                      <div className="space-y-2">
+                        <input
+                          id="difficulty"
+                          name="difficulty"
+                          type="text"
+                          required
+                          maxLength={50}
+                          value={levelInput}
+                          onChange={(e) => {
+                            setLevelInput(e.target.value);
+                            setFormData({ ...formData, difficulty: normalizeLevel(e.target.value) });
+                          }}
+                          className="block w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-colors text-gray-900"
+                          placeholder="Enter level (e.g. 4 or Level 4) or select from below"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          {PRESET_LEVELS.map((lvl) => (
+                            <button
+                              key={lvl}
+                              type="button"
+                              onClick={() => {
+                                setLevelInput(formatLevel(lvl));
+                                setFormData({ ...formData, difficulty: lvl });
+                              }}
+                              className={`px-3 py-1 text-sm rounded border transition-colors ${
+                                formData.difficulty === lvl
+                                  ? 'bg-indigo-100 border-indigo-300 text-indigo-700'
+                                  : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
+                              }`}
+                            >
+                              {formatLevel(lvl)}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="text-xs text-gray-500">
+                          Quick select a level or type a custom one{formData.difficulty ? ` — will be saved as "${formatLevel(formData.difficulty)}"` : ''}
+                        </p>
+                      </div>
                     </div>
                     <div>
                       <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">

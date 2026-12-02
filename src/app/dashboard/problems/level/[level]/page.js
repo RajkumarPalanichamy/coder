@@ -1,4 +1,5 @@
 'use client';
+import { formatLevel, decodeLevelParam } from '@/lib/levels';
 
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -50,7 +51,7 @@ export default function LevelProblemsPage() {
    
   const language = searchParams.get('language');
   const category = searchParams.get('category');
-  const { level } = params;
+  const level = decodeLevelParam(params.level);
   const isLanguageFixed = isStandardLanguage(language);
 
   const [levelData, setLevelData] = useState(null);
@@ -153,7 +154,7 @@ export default function LevelProblemsPage() {
 
   const fetchLevelProblems = async () => {
     try {
-      const response = await fetch(`/api/problems/levels/${level}?language=${encodeURIComponent(language)}&category=${encodeURIComponent(category)}`, {
+      const response = await fetch(`/api/problems/levels/${encodeURIComponent(level)}?language=${encodeURIComponent(language)}&category=${encodeURIComponent(category)}`, {
         credentials: 'include'
       });
       const data = await response.json();
@@ -379,7 +380,7 @@ export default function LevelProblemsPage() {
         passFailStatus: problemStatuses[problem._id] || 'not_attempted' // Explicit pass/fail status
       }));
 
-      const response = await fetch(`/api/problems/levels/${level}/submit`, {
+      const response = await fetch(`/api/problems/levels/${encodeURIComponent(level)}/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -586,7 +587,7 @@ export default function LevelProblemsPage() {
                 <BookOpen className="w-8 h-8 text-white" />
               </div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                {level === 'level1' ? 'Level 1' : level === 'level2' ? 'Level 2' : 'Level 3'} - {language}
+                {formatLevel(level)} - {language}
               </h1>
               <p className="text-gray-600">{category} Problems</p>
             </div>
@@ -666,7 +667,7 @@ export default function LevelProblemsPage() {
         </div>
         <div className="flex items-center gap-4">
           <span className={`inline-flex px-3 py-2 text-sm font-semibold rounded-lg ${getDifficultyColor(level)}`}>
-            {level === 'level1' ? 'Level 1' : level === 'level2' ? 'Level 2' : 'Level 3'}
+            {formatLevel(level)}
           </span>
           {sessionStarted && timeLeft !== null && (
             <div className="flex items-center gap-2 bg-red-600 px-3 py-2 rounded-lg">

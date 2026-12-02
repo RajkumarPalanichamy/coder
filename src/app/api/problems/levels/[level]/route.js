@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb';
 import Problem from '@/models/Problem';
+import { isValidLevel, decodeLevelParam } from '@/lib/levels';
 
 export async function GET(request, { params }) {
   try {
     await connectDB();
     
-    const { level } = await params;
+    const level = decodeLevelParam((await params).level);
     const { searchParams } = new URL(request.url);
     const rawLanguage = searchParams.get('language');
     const rawCategory = searchParams.get('category');
@@ -19,9 +20,9 @@ export async function GET(request, { params }) {
     }
 
     // Validate level
-    if (!['level1', 'level2', 'level3'].includes(level)) {
+    if (!isValidLevel(level)) {
       return NextResponse.json(
-        { error: 'Invalid level. Must be level1, level2, or level3' },
+        { error: 'Invalid level' },
         { status: 400 }
       );
     }

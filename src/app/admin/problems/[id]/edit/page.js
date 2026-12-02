@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Edit } from 'lucide-react';
 import AdminSidebar from '../../../../components/AdminSidebar';
+import { PRESET_LEVELS, normalizeLevel, formatLevel } from '@/lib/levels';
 
 export default function AdminProblemEditPage() {
   const { id } = useParams();
@@ -22,6 +23,7 @@ export default function AdminProblemEditPage() {
     examples: [{ input: '', output: '', explanation: '' }],
     testCases: [{ input: '', output: '', explanation: '', isHidden: true }],
   });
+  const [levelInput, setLevelInput] = useState('Level 1');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -37,6 +39,7 @@ export default function AdminProblemEditPage() {
       const res = await fetch(`/api/admin/problems/${id}`, { credentials: 'include' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to fetch problem');
+      setLevelInput(formatLevel(data.problem.difficulty));
       setFormData({
         title: data.problem.title,
         description: data.problem.description,
@@ -177,11 +180,39 @@ export default function AdminProblemEditPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="difficulty" className="block text-sm font-medium text-gray-700">Difficulty</label>
-                      <select id="difficulty" name="difficulty" value={formData.difficulty} onChange={handleChange} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900">
-                        <option value="level1">Level 1</option>
-                        <option value="level2">Level 2</option>
-                        <option value="level3">Level 3</option>
-                      </select>
+                      <input
+                        id="difficulty"
+                        name="difficulty"
+                        type="text"
+                        required
+                        maxLength={50}
+                        value={levelInput}
+                        onChange={(e) => {
+                          setLevelInput(e.target.value);
+                          setFormData({ ...formData, difficulty: normalizeLevel(e.target.value) });
+                        }}
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900"
+                        placeholder="Enter level (e.g. 4 or Level 4) or select below"
+                      />
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {PRESET_LEVELS.map((lvl) => (
+                          <button
+                            key={lvl}
+                            type="button"
+                            onClick={() => {
+                              setLevelInput(formatLevel(lvl));
+                              setFormData({ ...formData, difficulty: lvl });
+                            }}
+                            className={`px-3 py-1 text-sm rounded border transition-colors ${
+                              formData.difficulty === lvl
+                                ? 'bg-indigo-100 border-indigo-300 text-indigo-700'
+                                : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
+                            }`}
+                          >
+                            {formatLevel(lvl)}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                     <div>
                       <label htmlFor="category" className="block text-sm font-medium text-gray-700">Category</label>
