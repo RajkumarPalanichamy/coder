@@ -3,7 +3,11 @@ import dbConnect from '@/lib/mongodb';
 import MCQ from '@/models/MCQ';
 import { getUserFromRequest, requireAdmin } from '@/lib/auth';
 
+// Also used by the student practice page, so any signed-in user may read the list
 export async function GET(req) {
+  if (!getUserFromRequest(req)) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  }
   await dbConnect();
   const { searchParams } = new URL(req.url);
   const language = searchParams.get('language');

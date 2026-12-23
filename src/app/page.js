@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Code, Users, Trophy, BookOpen, Zap, Brain, TrendingUp, Award } from 'lucide-react';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import BrandWordmark from './components/BrandWordmark';
 import './landing.css';
 
 export default function Home() {
@@ -68,9 +69,7 @@ export default function Home() {
                 height={40} 
                 className="h-10 w-10 rounded-lg shadow-soft" 
               />
-              <span className="ml-3 text-2xl font-bold text-dark">
-                Zenith Mentor
-              </span>
+              <BrandWordmark className="ml-3 text-2xl" />
             </div>
             <div className="flex space-x-4">
               <Link 
@@ -95,11 +94,8 @@ export default function Home() {
             </div>
 
             <h1 className="heading-xl text-dark">
-              <span className="block text-primary">Master Coding with</span>
-              <span className="block">
-                <span className="text-accent">Zenith</span>{' '}
-                <span className="text-primary">Mentor</span>
-              </span>
+              <span className="block text-primary hero-shadow">Master Coding with</span>
+              <BrandWordmark className="block" />
             </h1>
 
             {/* Typo Animation Section */}
@@ -178,7 +174,7 @@ export default function Home() {
       <section className="section-padding bg-white">
         <div className="container">
           <div className="text-center mb-16">
-            <div className="inline-block px-4 py-2 bg-gradient-secondary text-white text-sm font-semibold rounded-full mb-6">
+            <div className="inline-block px-4 py-2 bg-gradient-secondary text-primary text-sm font-bold rounded-full mb-6">
               ⚡ Core Features
             </div>
             <h2 className="heading-lg text-dark mb-6">
@@ -269,9 +265,7 @@ export default function Home() {
                   height={48} 
                   className="h-12 w-12 rounded-lg shadow-soft" 
                 />
-                <span className="ml-3 text-2xl font-bold text-dark">
-                  Zenith Mentor
-                </span>
+                <BrandWordmark className="ml-3 text-2xl" />
               </div>
               <p className="text-gray-medium leading-relaxed">
                 Empowering developers through professional mentorship and 

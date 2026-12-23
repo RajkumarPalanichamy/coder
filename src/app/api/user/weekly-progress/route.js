@@ -4,6 +4,7 @@ import { getUserFromRequest } from '@/lib/auth';
 import Problem from '@/models/Problem';
 import Submission from '@/models/Submission';
 import StudentTestSubmission from '@/models/StudentTestSubmission';
+import { SOLVED_FILTER, isSolved } from '@/lib/submissionResult';
 
 export async function GET(request) {
   try {
@@ -45,8 +46,12 @@ export async function GET(request) {
     });
 
     // Calculate completed problems this week
-    const completedThisWeek = thisWeekSubmissions.filter(sub => sub.status === 'accepted').length;
-    const completedTestsThisWeek = thisWeekTestSubmissions.filter(sub => sub.status === 'completed').length;
+    const completedThisWeek = new Set(
+      thisWeekSubmissions.filter(isSolved).map(sub => sub.problem.toString())
+    ).size;
+    const completedTestsThisWeek = thisWeekTestSubmissions.filter(
+      sub => ['completed', 'submitted'].includes(sub.status)
+    ).length;
     const totalCompletedThisWeek = completedThisWeek + completedTestsThisWeek;
 
     // Calculate day streak (consecutive days with activity)
@@ -83,30 +88,34 @@ export async function GET(request) {
     // Calculate solved problems (all time)
     const solvedSubmissions = await Submission.find({ 
       user: userId, 
-      status: 'accepted' 
+      ...SOLVED_FILTER 
     }).distinct('problem');
     const solvedProblems = solvedSubmissions.length;
     
     // Calculate progress percentage
     const progressPercentage = totalProblems > 0 ? Math.round((solvedProblems / totalProblems) * 100) : 0;
 
-    // Calculate total points earned
-    const allSubmissions = await Submission.find({ user: userId });
-    const totalPoints = allSubmissions.reduce((sum, sub) => sum + (sub.points || 0), 0);
+    // Points of every problem solved, each counted once however often it was solved
+    const solvedDocs = await Problem.find({ _id: { $in: solvedSubmissions } }).select('points').lean();
+    const totalPoints = solvedDocs.reduce((sum, problem) => sum + (problem.points || 0), 0);
     
-    // Calculate rank (simplified - based on solved problems)
+    // Calculate rank (based on how many different problems each student has solved)
     const allUsersSolvedCounts = await Submission.aggregate([
-      { $match: { status: 'accepted' } },
-      { $group: { _id: '$user', solvedCount: { $sum: 1 } } },
-      { $sort: { solvedCount: -1 } }
+      { $match: SOLVED_FILTER },
+      { $group: { _id: { user: '$user', problem: '$problem' } } },
+      { $group: { _id: '$_id.user', solvedCount: { $sum: 1 } } }
     ]);
     
-    const userRank = allUsersSolvedCounts.findIndex(user => user._id.toString() === userId) + 1;
+    // Students level on solved problems share a rank. 0 = nothing solved yet, so not ranked.
+    const userRank = solvedProblems > 0
+      ? allUsersSolvedCounts.filter(user => user.solvedCount > solvedProblems).length + 1
+      : 0;
     const totalUsers = allUsersSolvedCounts.length;
     const rankPercentage = totalUsers > 0 ? Math.round((userRank / totalUsers) * 100) : 100;
     
-    let rankLabel = 'Top 50%';
-    if (rankPercentage <= 5) rankLabel = 'Top 5%';
+    let rankLabel;
+    if (userRank === 0) rankLabel = null; // the profile hides the rank badge
+    else if (rankPercentage <= 5) rankLabel = 'Top 5%';
     else if (rankPercentage <= 10) rankLabel = 'Top 10%';
     else if (rankPercentage <= 25) rankLabel = 'Top 25%';
     else if (rankPercentage <= 50) rankLabel = 'Top 50%';

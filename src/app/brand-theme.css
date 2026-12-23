@@ -1,29 +1,41 @@
-/* Zenith Mentor: logo navy (#053567), logo green (#3a9b1b) and white only. Navy is the main colour;
-   green is kept for headlines and success states. Existing utility names share
+/* Zenith Mentor: Mentor blue (#000099), Zenith green (#00CC00) and white only. Blue is the main
+   colour; green is kept for headlines, accents and success states. Existing utility names share
    these scales so every portal screen, hover state and gradient stays on brand. */
+
+/* static: always emitted, because landing.css reads these outside Tailwind's scan. */
+@theme static {
+  --color-brand-navy-50: #f2f2fa;
+  --color-brand-navy-100: #e0e0f3;
+  --color-brand-navy-200: #bfbfe6;
+  --color-brand-navy-300: #8f8fd2;
+  --color-brand-navy-400: #5959bd;
+  --color-brand-navy-500: #2929a9;
+  --color-brand-navy-600: #000099;
+  --color-brand-navy-700: #000084;
+  --color-brand-navy-800: #00006b;
+  --color-brand-navy-900: #000054;
+  --color-brand-navy-950: #00003a;
+  --color-brand-green-50: #f0fcf0;
+  --color-brand-green-100: #dbf8db;
+  --color-brand-green-200: #b8f1b8;
+  --color-brand-green-300: #85e785;
+  --color-brand-green-400: #52dc52;
+  --color-brand-green-500: #24d324;
+  --color-brand-green-600: #00cc00;
+  --color-brand-green-700: #008700;
+  --color-brand-green-800: #006a00;
+  --color-brand-green-900: #005200;
+  --color-brand-green-950: #003900;
+}
+
 @theme {
-  --color-brand-navy-50: #f2f5f7;
-  --color-brand-navy-100: #e1e7ed;
-  --color-brand-navy-200: #becad7;
-  --color-brand-navy-300: #8ea4bb;
-  --color-brand-navy-400: #587899;
-  --color-brand-navy-500: #2a537e;
-  --color-brand-navy-600: #053567;
-  --color-brand-navy-700: #042d58;
-  --color-brand-navy-800: #042548;
-  --color-brand-navy-900: #031d39;
-  --color-brand-navy-950: #021427;
-  --color-brand-green-50: #f5faf4;
-  --color-brand-green-100: #e7f3e4;
-  --color-brand-green-200: #cce5c4;
-  --color-brand-green-300: #a6d298;
-  --color-brand-green-400: #7bbc66;
-  --color-brand-green-500: #58aa3d;
-  --color-brand-green-600: #3a9b1b;
-  --color-brand-green-700: #318417;
-  --color-brand-green-800: #296c13;
-  --color-brand-green-900: #20550f;
-  --color-brand-green-950: #163b0a;
+  /* Muted text one step darker than Tailwind's default so small labels stay legible. */
+  --color-gray-400: #6b7280;
+  --color-gray-500: #4b5563;
+  --color-gray-600: #374151;
+  --color-slate-400: #64748b;
+  --color-slate-500: #475569;
+  --color-slate-600: #334155;
   --color-blue-50: var(--color-brand-navy-50);
   --color-blue-100: var(--color-brand-navy-100);
   --color-blue-200: var(--color-brand-navy-200);
@@ -213,9 +225,32 @@
   --color-orange-950: var(--color-brand-navy-950);
 }
 
-/* Headlines in bottle green. Unlayered so it beats text-gray-900 / text-black
+/* Headlines in Zenith green. Unlayered so it beats text-gray-900 / text-black
    utilities; headings meant to sit on dark or gradient backgrounds, or that are
    deliberately muted, keep their own colour. */
 :is(h1, h2):not([class*="text-white"], [class*="text-transparent"], [class*="text-gray-4"], [class*="text-gray-5"], [class*="text-slate-5"]) {
   color: var(--color-brand-green-600);
+  font-weight: 800;
+}
+
+/* The bright green is too light for small text on white, so body-size green text uses the
+   darker shade. Icons, headings and large figures keep the exact brand green. */
+:is(.text-green-500, .text-green-600, .text-emerald-500, .text-emerald-600):not(svg, h1, h2, h1 *, h2 *, .text-2xl, .text-3xl, .text-4xl) {
+  color: var(--color-brand-green-700);
+}
+
+/* White text on the bright green is hard to read (2:1); Mentor blue on it is clear (6:1). */
+.text-white:is(
+  .bg-green-500, .bg-green-600, .bg-emerald-500, .bg-emerald-600,
+  .from-green-400, .from-green-500, .from-green-600, .from-emerald-500, .from-emerald-600
+) {
+  color: var(--color-brand-navy-600);
+  font-weight: 700;
+}
+.text-white:is(.from-green-400, .from-green-500, .from-green-600, .from-emerald-500, .from-emerald-600) {
+  --tw-gradient-from: var(--color-brand-green-600);
+  --tw-gradient-to: var(--color-brand-green-600);
+}
+.hover\:bg-green-700:hover {
+  background-color: var(--color-brand-green-500);
 }

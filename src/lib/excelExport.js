@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { formatStudentName } from './formatStudentName';
+import { formatLevel } from './levels';
 
 function formatDateOnly(date) {
   if (!date) return '';
@@ -19,77 +20,69 @@ function formatTimeOnly(date) {
   });
 }
 
-function formatTitle(submission) {
-  return submission.problem?.title || submission.test?.title || 'Unknown';
+function formatDuration(seconds) {
+  const total = Math.max(0, Math.round(seconds || 0));
+  return `${Math.floor(total / 60)}m ${total % 60}s`;
 }
 
-function rowProblem(submission) {
+function formatStatus(status) {
+  const text = String(status || 'submitted').replaceAll('_', ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Columns shared by both sheets. Attempt tells repeat sittings by one student apart. */
+function studentColumns(submission) {
   return {
     Student: formatStudentName(submission),
-    Title: formatTitle(submission),
-    Status: submission.status || '',
-    Score: `${submission.score ?? 0}%`,
-    Date: formatDateOnly(submission.submittedAt),
-    Time: formatTimeOnly(submission.submittedAt),
-    Language: submission.language || '',
-    'Time Taken': '',
+    Email: (submission.student || submission.user)?.email || '',
   };
 }
 
-function rowTest(submission) {
-  const timeTaken =
-    submission.timeTaken != null
-      ? `${Math.floor(submission.timeTaken / 60)}m ${submission.timeTaken % 60}s`
-      : '';
-  const totalScore = submission.totalQuestions ?? 0;
+function rowAptitude(submission) {
   return {
-    Student: formatStudentName(submission),
-    Title: formatTitle(submission),
-    Status: submission.status || 'Completed',
-    Score: `${submission.correctAnswers ?? 0}/${totalScore} (${submission.score ?? 0}%)`,
+    ...studentColumns(submission),
+    Test: submission.test?.title || 'Unknown',
+    Attempt: submission.attemptNumber ?? 1,
+    Status: formatStatus(submission.status),
+    'Correct Answers': submission.correctAnswers ?? 0,
+    'Total Questions': submission.totalQuestions ?? 0,
+    'Score (%)': submission.score ?? 0,
+    'Time Used': formatDuration(submission.timeTaken),
     Date: formatDateOnly(submission.submittedAt),
     Time: formatTimeOnly(submission.submittedAt),
-    Language: submission.language || 'multiple_choice',
-    'Time Taken': timeTaken,
+  };
+}
+
+function rowLevel(submission) {
+  const date = submission.submitTime || submission.createdAt;
+  return {
+    ...studentColumns(submission),
+    Language: submission.programmingLanguage || '',
+    Category: submission.category || '',
+    Level: formatLevel(submission.level),
+    Attempt: submission.attemptNumber ?? 1,
+    Status: formatStatus(submission.status),
+    'Problems Solved': submission.solvedProblems ?? 0,
+    'Total Problems': submission.totalProblems ?? 0,
+    'Score (%)': submission.score ?? 0,
+    'Time Used': formatDuration(submission.timeUsed),
+    Date: formatDateOnly(date),
+    Time: formatTimeOnly(date),
   };
 }
 
 /**
  * @param {Array} submissions
  * @param {string} fileName
- * @param {'problem' | 'test' | 'level' | 'mixed'} submissionType — use 'mixed' when filter is "All" (rows have .type)
+ * @param {'level' | 'aptitude'} submissionType
  */
 export const exportSubmissionsToExcel = (
   submissions,
   fileName = 'submissions.xlsx',
-  submissionType = 'problem'
+  submissionType = 'level'
 ) => {
   try {
-    let excelData = [];
-
-    if (submissionType === 'mixed') {
-      excelData = submissions.map((sub) =>
-        sub.type === 'test' ? rowTest(sub) : rowProblem(sub)
-      );
-    } else if (submissionType === 'problem') {
-      excelData = submissions.map(rowProblem);
-    } else if (submissionType === 'test') {
-      excelData = submissions.map(rowTest);
-    } else if (submissionType === 'level') {
-      excelData = submissions.map((submission) => ({
-        Type: 'Level',
-        Student: submission.studentName || 'Unknown',
-        Title: `Level ${submission.level || 'Unknown'}`,
-        Status: submission.completed ? 'Completed' : 'In Progress',
-        Score: submission.totalScore || 0,
-        Date: formatDateOnly(submission.completedAt || submission.createdAt),
-        'Problems Solved': `${submission.solvedProblems || 0}/${submission.totalProblems || 0}`,
-        'Pass Rate':
-          submission.totalProblems > 0
-            ? `${Math.round((submission.solvedProblems / submission.totalProblems) * 100)}%`
-            : '0%',
-      }));
-    }
+    const excelData = submissions.map(submissionType === 'aptitude' ? rowAptitude : rowLevel);
 
     if (excelData.length === 0) {
       alert('No submissions to export');
@@ -127,7 +120,7 @@ export const exportSelectedSubmissionsToExcel = (
   allSubmissions,
   selectedIds,
   fileName = 'selected_submissions.xlsx',
-  submissionType = 'problem'
+  submissionType = 'level'
 ) => {
   const idSet = new Set(selectedIds.map((id) => String(id)));
   const selectedSubmissions = allSubmissions.filter((submission) =>
@@ -158,7 +151,7 @@ export const downloadStudentImportTemplate = (fileName = 'student_import_templat
       { Instructions: 'Required columns: First Name, Last Name, Email.' },
       { Instructions: 'Each email must be unique - rows with an email already in use are skipped automatically.' },
       { Instructions: "Don't add a Password column - a common temporary password is set on the upload screen and applied to every student in this file." },
-      { Instructions: 'Students can change their password anytime from their own profile page.' },
+      { Instructions: 'To change a student password later, edit that student on the Students page.' },
       { Instructions: 'Large files (tens of thousands of rows) upload in automatic batches - keep the browser tab open until it finishes.' },
     ];
     const wsInfo = XLSX.utils.json_to_sheet(instructions);

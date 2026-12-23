@@ -1,12 +1,21 @@
 import { NextResponse } from 'next/server';
+import { verifyAuth } from '@/lib/auth';
 import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
+import mongoose from 'mongoose';
+import { deleteStudentsAndAllData } from '@/lib/studentDataCleanup';
 
 const MAX_BATCH_SIZE = 1000;
+const MAX_DELETE_SIZE = 200;
 
 export async function POST(request) {
   try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectDB();
 
     const body = await request.json();
@@ -91,6 +100,44 @@ export async function POST(request) {
     });
   } catch (error) {
     console.error('Error bulk creating students:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+// DELETE - Permanently remove the selected students with all of their submissions
+export async function DELETE(request) {
+  try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { ids } = await request.json();
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return NextResponse.json({ error: 'No students selected' }, { status: 400 });
+    }
+    if (ids.length > MAX_DELETE_SIZE) {
+      return NextResponse.json(
+        { error: `Select at most ${MAX_DELETE_SIZE} students at a time` },
+        { status: 400 }
+      );
+    }
+    if (!ids.every((id) => typeof id === 'string' && mongoose.isValidObjectId(id))) {
+      return NextResponse.json({ error: 'Invalid student selection' }, { status: 400 });
+    }
+
+    await connectDB();
+
+    // Only student accounts may be removed here, whatever ids are sent.
+    const students = await User.find({ _id: { $in: ids }, role: 'student' }).select('_id').lean();
+    if (students.length === 0) {
+      return NextResponse.json({ error: 'Students not found' }, { status: 404 });
+    }
+
+    const deleted = await deleteStudentsAndAllData(students.map((student) => student._id));
+    return NextResponse.json({ deletedCount: deleted.user, deleted });
+  } catch (error) {
+    console.error('Error bulk deleting students:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

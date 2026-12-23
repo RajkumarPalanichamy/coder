@@ -28,14 +28,19 @@ export const STUDENT_OWNED_MODELS = [
  * @returns {Promise<Object>} per-collection deleted counts, plus `user`
  */
 export async function deleteStudentAndAllData(userId) {
+  return deleteStudentsAndAllData([userId]);
+}
+
+/** Same guarantee as above for several students at once. */
+export async function deleteStudentsAndAllData(userIds) {
   const runDeletes = async (session) => {
     const opts = session ? { session } : {};
     const counts = {};
     for (const { key, model, field } of STUDENT_OWNED_MODELS) {
-      const { deletedCount } = await model.deleteMany({ [field]: userId }, opts);
+      const { deletedCount } = await model.deleteMany({ [field]: { $in: userIds } }, opts);
       counts[key] = deletedCount || 0;
     }
-    const { deletedCount } = await User.deleteOne({ _id: userId }, opts);
+    const { deletedCount } = await User.deleteMany({ _id: { $in: userIds }, role: 'student' }, opts);
     counts.user = deletedCount || 0;
     return counts;
   };

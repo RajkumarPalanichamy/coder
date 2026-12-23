@@ -18,6 +18,7 @@ import {
   BarChart
 } from 'lucide-react';
 import AdminSidebar from '../../../../components/AdminSidebar';
+import { isSolved, resolveProblemScore, resolveProblemStatus, summarizeLevel } from '@/lib/submissionResult';
 
 export default function AdminLevelSubmissionDetailsPage() {
   const params = useParams();
@@ -90,11 +91,11 @@ export default function AdminLevelSubmissionDetailsPage() {
           icon: Timer,
           text: 'Time Limit Exceeded'
         };
-      case 'pending':
+      case 'not_run':
         return {
-          color: 'bg-blue-100 text-blue-800',
+          color: 'bg-gray-100 text-gray-800',
           icon: Clock,
-          text: 'Pending'
+          text: 'Not Run'
         };
       case 'in_progress':
         return {
@@ -154,7 +155,7 @@ export default function AdminLevelSubmissionDetailsPage() {
         return {
           color: 'bg-gray-100 text-gray-800',
           icon: Clock,
-          text: 'Not Attempted'
+          text: 'Not Run'
         };
       default:
         return {
@@ -194,6 +195,11 @@ export default function AdminLevelSubmissionDetailsPage() {
 
   const overallStatus = getStatusStyle(submission.status);
   const OverallStatusIcon = overallStatus.icon;
+  const summary = summarizeLevel(submission);
+  const pointsEarned = (submission.problemSubmissions || []).reduce(
+    (sum, ps) => sum + (isSolved(ps.submission) ? ps.problem?.points || 0 : 0),
+    0
+  );
 
   return (
     <div className="flex min-h-screen bg-white">
@@ -342,19 +348,19 @@ export default function AdminLevelSubmissionDetailsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-gray-50 rounded-lg">
               <p className="text-2xl font-bold text-indigo-600">
-                {submission.completedProblems}/{submission.totalProblems}
+                {summary.solvedProblems}/{submission.totalProblems}
               </p>
-              <p className="text-sm text-gray-600">Problems Completed</p>
+              <p className="text-sm text-gray-600">Problems Solved</p>
             </div>
             <div className="text-center p-4 bg-gray-50 rounded-lg">
               <p className="text-2xl font-bold text-green-600">
-                {submission.totalScore || 0}%
+                {summary.score}%
               </p>
               <p className="text-sm text-gray-600">Total Score</p>
             </div>
             <div className="text-center p-4 bg-gray-50 rounded-lg">
               <p className="text-2xl font-bold text-blue-600">
-                {submission.totalPoints || 0}
+                {pointsEarned}
               </p>
               <p className="text-sm text-gray-600">Total Points</p>
             </div>
@@ -424,7 +430,7 @@ export default function AdminLevelSubmissionDetailsPage() {
                         return (
                           <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm ${style.color}`}>
                             <Icon className="h-4 w-4 mr-1" />
-                            Not Attempted: {passFailSummary.not_attempted}
+                            Not Run: {passFailSummary.not_attempted}
                           </span>
                         );
                       })()
@@ -434,45 +440,6 @@ export default function AdminLevelSubmissionDetailsPage() {
               })()}
             </div>
           </div>
-          
-          {/* Submission Summary */}
-          {submission.submissionSummary && (
-            <div className="mt-4 pt-4 border-t">
-              <p className="text-sm font-medium text-gray-700 mb-2">Submission Results</p>
-              <div className="flex flex-wrap gap-2">
-                {submission.submissionSummary.accepted > 0 && (
-                  <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
-                    Accepted: {submission.submissionSummary.accepted}
-                  </span>
-                )}
-                {submission.submissionSummary.wrongAnswer > 0 && (
-                  <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm">
-                    Wrong Answer: {submission.submissionSummary.wrongAnswer}
-                  </span>
-                )}
-                {submission.submissionSummary.timeLimit > 0 && (
-                  <span className="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm">
-                    Time Limit: {submission.submissionSummary.timeLimit}
-                  </span>
-                )}
-                {submission.submissionSummary.runtimeError > 0 && (
-                  <span className="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm">
-                    Runtime Error: {submission.submissionSummary.runtimeError}
-                  </span>
-                )}
-                {submission.submissionSummary.compilationError > 0 && (
-                  <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm">
-                    Compilation Error: {submission.submissionSummary.compilationError}
-                  </span>
-                )}
-                {submission.submissionSummary.pending > 0 && (
-                  <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-                    Pending: {submission.submissionSummary.pending}
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Individual Problem Submissions */}
@@ -518,7 +485,7 @@ export default function AdminLevelSubmissionDetailsPage() {
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {submission.problemSubmissions?.map((ps, index) => {
-                  const subStatus = ps.submission ? getStatusStyle(ps.submission.status) : getStatusStyle('pending');
+                  const subStatus = ps.submission ? getStatusStyle(resolveProblemStatus(ps.submission)) : getStatusStyle('not_run');
                   const SubStatusIcon = subStatus.icon;
                   
                   return (
@@ -546,15 +513,13 @@ export default function AdminLevelSubmissionDetailsPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`text-sm font-bold ${
-                          ps.submission?.score >= 90 ? 'text-green-600' :
-                          ps.submission?.score >= 70 ? 'text-yellow-600' :
-                          ps.submission?.score > 0 ? 'text-red-600' : 'text-gray-400'
+                          resolveProblemScore(ps.submission) >= 50 ? 'text-green-600' : 'text-red-600'
                         }`}>
-                          {ps.submission?.score ?? 0}%
+                          {resolveProblemScore(ps.submission)}%
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {ps.submission ? 
+                        {ps.submission?.totalTestCases ? 
                           `${ps.submission.testCasesPassed}/${ps.submission.totalTestCases}` : 
                           'N/A'
                         }

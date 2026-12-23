@@ -7,6 +7,8 @@ import { Play, ArrowLeft, CheckCircle, XCircle, Clock, Timer, Send, ChevronLeft,
 import dynamic from 'next/dynamic';
 import ProblemStatusCard from '../../../../components/ProblemStatusCard';
 import useTestProctoring, { requestFullscreen, exitFullscreen } from '@/lib/useTestProctoring';
+import { isCollege } from '@/lib/brandLogos';
+import NetworkStatus from '../../../../components/NetworkStatus';
 
 // Same wording as the aptitude test - leaving the test screen ends the attempt either way
 const TERMINATION_MESSAGES = {
@@ -93,6 +95,9 @@ export default function LevelProblemsPage() {
   const currentProblem = problems[currentProblemIndex];
   const currentLanguage = currentProblem ? (problemLanguages[currentProblem._id] || 'javascript') : 'javascript';
   const attemptEnded = endedReason !== null;
+  // College sets sit under the shared language "College Based Questions"; students know
+  // them by the college, which is stored as the category
+  const isCollegeSet = isCollege(language);
    
   useEffect(() => {
     if (language && category && level) {
@@ -587,9 +592,9 @@ export default function LevelProblemsPage() {
                 <BookOpen className="w-8 h-8 text-white" />
               </div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                {formatLevel(level)} - {language}
+                {formatLevel(level)} - {isCollegeSet ? category : language}
               </h1>
-              <p className="text-gray-600">{category} Problems</p>
+              {!isCollegeSet && <p className="text-gray-600">{category} Problems</p>}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -659,7 +664,7 @@ export default function LevelProblemsPage() {
         <div className="flex items-center gap-4">
           <div>
             <h1 className="text-lg font-semibold text-gray-900">Programming Challenge... ({problems.length})</h1>
-            <p className="text-sm text-gray-500">{level.toUpperCase()} - {language} - {category}</p>
+            <p className="text-sm text-gray-500">{level.toUpperCase()} - {isCollegeSet ? category : `${language} - ${category}`}</p>
             <p className="text-xs text-blue-600 mt-1">
                🧪 Tested: {getTestedProblemsCount()}/{problems.length} | 📤 Submitted: {getSubmittedProblemsCount()}/{problems.length} | Current: {getCurrentProblemStatus()}
               </p>
@@ -1084,7 +1089,8 @@ export default function LevelProblemsPage() {
       )}
 
       {/* Bottom Bar */}
-      <div className="bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-center flex-shrink-0 shadow-sm">
+      <div className="bg-white border-t border-gray-200 px-6 py-4 flex items-center justify-between gap-3 flex-shrink-0 shadow-sm">
+        <div className="hidden lg:block w-32" />
         <div className="flex items-center gap-3">
           <button
             onClick={goToPrevious}
@@ -1152,6 +1158,9 @@ export default function LevelProblemsPage() {
               End Test
             </button>
           )}
+        </div>
+        <div className="lg:w-32 flex justify-end">
+          <NetworkStatus className="whitespace-nowrap" />
         </div>
       </div>
 

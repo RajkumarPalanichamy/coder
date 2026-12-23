@@ -280,7 +280,6 @@ export default function ProblemFlow() {
               <div className="flex items-center justify-between mb-3">
                 <FolderOpen className="w-8 h-8 text-green-500" />
                 {/* <span className="text-2xl font-bold text-gray-700">{catData.count || 0}</span> */}
-                <span className="text-2xl font-bold text-gray-700">∞</span>
               </div>
               <p className="text-gray-600 text-sm mb-4">
                 Problems available in {catData.category}
@@ -320,7 +319,6 @@ export default function ProblemFlow() {
               <div className="flex items-center justify-between mb-3">
                 <Target className="w-8 h-8 text-purple-500" />
                 {/* <span className="text-2xl font-bold text-gray-700">{levelData.count || 0}</span> */}
-                <span className="text-2xl font-bold text-gray-700">∞</span>
               </div>
               <p className="text-gray-600 text-sm mb-4">
                 Problems available at this level
@@ -402,7 +400,7 @@ export default function ProblemFlow() {
                 </div>
               ) : (
                 <>
-                  <div className="text-3xl font-bold text-blue-600 mb-1">{weeklyProgress.rank}</div>
+                  <div className="text-3xl font-bold text-blue-600 mb-1">{weeklyProgress.rank || '-'}</div>
                   <div className="text-sm text-blue-600 font-medium">Rank</div>
                 </>
               )}

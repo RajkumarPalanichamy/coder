@@ -1,13 +1,20 @@
 import { NextResponse } from 'next/server';
+import { verifyAuth } from '@/lib/auth';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
 import Problem from '@/models/Problem';
 import Submission, { LevelSubmission } from '@/models/Submission';
 import Test from '@/models/Test';
 import MCQ from '@/models/MCQ';
+import { SOLVED_FILTER } from '@/lib/submissionResult';
 
 export async function GET(request) {
   try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectDB();
     
     // Get basic counts
@@ -32,7 +39,7 @@ export async function GET(request) {
     });
 
     // Get success rate
-    const correctSubmissions = await Submission.countDocuments({ isCorrect: true });
+    const correctSubmissions = await Submission.countDocuments(SOLVED_FILTER);
     const successRate = totalSubmissions > 0 ? Math.round((correctSubmissions / totalSubmissions) * 100) : 0;
 
     // Get language distribution
@@ -71,7 +78,7 @@ export async function GET(request) {
 
     // Get top performing students
     const topStudents = await Submission.aggregate([
-      { $match: { isCorrect: true } },
+      { $match: SOLVED_FILTER },
       {
         $group: {
           _id: '$user',

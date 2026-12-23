@@ -1,87 +1,96 @@
 import { NextResponse } from 'next/server';
-import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
-export function middleware(request) {
-  const { pathname } = request.nextUrl;
+// Reachable without signing in. Each entry covers that exact address and anything below it;
+// the landing page '/' is matched on its own, because every address starts with '/'.
+const PUBLIC_ROUTES = [
+  '/login', '/register', '/unauthorized', '/img', '/logos',
+  '/api/auth/login', '/api/auth/logout', '/api/auth/register',
+  '/api/check-env', '/api/test-auth', '/api/debug-dashboard', '/test-auth'
+];
+const ADMIN_ROUTES = ['/admin', '/api/admin'];
+// Images and icons sitting directly in /public, such as /logo1.jpg
+const PUBLIC_FILE = /^\/[^/]+\.(?:svg|png|jpe?g|gif|webp|ico|txt|xml)$/i;
+const IDENTITY_HEADERS = ['user-id', 'user-role', 'user-email'];
 
-  // Public routes that don't require authentication
-  const publicRoutes = ['/login', '/register', '/', '/api/check-env', '/api/test-auth', '/api/debug-dashboard', '/test-auth'];
-  
-  // Admin-only routes
-  const adminRoutes = ['/admin', '/api/admin'];
-  
-  // Student dashboard route
-  const isStudentDashboard = pathname.startsWith('/dashboard');
-  
-  // Check if the current path is a public route
-  const isPublicRoute = publicRoutes.some(route => pathname.startsWith(route));
-  
-  // Check if the current path is an admin route
-  const isAdminRoute = adminRoutes.some(route => pathname.startsWith(route));
+const isUnder = (pathname, route) => pathname === route || pathname.startsWith(`${route}/`);
 
-  // Get token from cookies
-  const token = request.cookies.get('token')?.value;
+const decodePart = (part) =>
+  Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0));
+const decodeJson = (part) => JSON.parse(new TextDecoder().decode(decodePart(part)));
 
-  // If accessing a public route, allow access
-  if (isPublicRoute) {
-    return NextResponse.next();
-  }
-
-  // If no token and trying to access protected route, redirect to login
-  if (!token) {
-    const loginUrl = new URL('/login', request.url);
-    return NextResponse.redirect(loginUrl);
-  }
-
+/**
+ * Checks the login token and returns what it says, or null when it is invalid or expired.
+ * Uses Web Crypto because middleware runs on the Edge runtime, where jsonwebtoken cannot.
+ */
+async function readToken(token) {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    
-    // If accessing admin route, check if user is admin
-    if (isAdminRoute && decoded.role !== 'admin') {
-      const unauthorizedUrl = new URL('/unauthorized', request.url);
-      return NextResponse.redirect(unauthorizedUrl);
-    }
+    const [header, payload, signature] = token.split('.');
+    if (decodeJson(header).alg !== 'HS256') return null;
 
-    // If admin tries to access student dashboard, redirect to admin dashboard
-    if (isStudentDashboard && decoded.role === 'admin') {
-      const adminDashboardUrl = new URL('/admin/dashboard', request.url);
-      return NextResponse.redirect(adminDashboardUrl);
-    }
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw', encoder.encode(JWT_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']
+    );
+    const valid = await crypto.subtle.verify(
+      'HMAC', key, decodePart(signature), encoder.encode(`${header}.${payload}`)
+    );
+    if (!valid) return null;
 
-    // Add user info to headers for API routes
-    if (pathname.startsWith('/api/')) {
-      const requestHeaders = new Headers(request.headers);
-      requestHeaders.set('user-id', decoded.userId);
-      requestHeaders.set('user-role', decoded.role);
-      requestHeaders.set('user-email', decoded.email);
+    const claims = decodeJson(payload);
+    return claims.exp && claims.exp * 1000 <= Date.now() ? null : claims;
+  } catch {
+    return null;
+  }
+}
 
-      return NextResponse.next({
-        request: {
-          headers: requestHeaders,
-        },
-      });
-    }
+export async function middleware(request) {
+  const { pathname } = request.nextUrl;
+  const isApi = isUnder(pathname, '/api');
 
-    return NextResponse.next();
+  // Only this file may say who the user is - never the caller
+  const headers = new Headers(request.headers);
+  IDENTITY_HEADERS.forEach((name) => headers.delete(name));
 
-  } catch (error) {
-    // Invalid token, redirect to login
-    const loginUrl = new URL('/login', request.url);
-    const response = NextResponse.redirect(loginUrl);
-    
-    // Clear the invalid token
-    response.cookies.set('token', '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 0,
-      path: '/'
-    });
-    
+  const isPublic =
+    pathname === '/' ||
+    PUBLIC_FILE.test(pathname) ||
+    PUBLIC_ROUTES.some((route) => isUnder(pathname, route));
+  if (isPublic) {
+    return NextResponse.next({ request: { headers } });
+  }
+
+  const token = request.cookies.get('token')?.value;
+  const user = token ? await readToken(token) : null;
+
+  if (!user) {
+    // API callers need a real 401: a redirect would hand them the login page as a success
+    const response = isApi
+      ? NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+      : NextResponse.redirect(new URL('/login', request.url));
+    if (token) response.cookies.delete('token');
     return response;
   }
+
+  // The student practice page reads its questions from this one admin address
+  const isSharedRead = pathname === '/api/admin/mcqs' && request.method === 'GET';
+  const isAdminRoute = ADMIN_ROUTES.some((route) => isUnder(pathname, route));
+  if (isAdminRoute && !isSharedRead && user.role !== 'admin') {
+    return isApi
+      ? NextResponse.json({ error: 'Admin access required' }, { status: 403 })
+      : NextResponse.redirect(new URL('/unauthorized', request.url));
+  }
+
+  // Admins have their own dashboard
+  if (isUnder(pathname, '/dashboard') && user.role === 'admin') {
+    return NextResponse.redirect(new URL('/admin/dashboard', request.url));
+  }
+
+  headers.set('user-id', user.userId);
+  headers.set('user-role', user.role);
+  headers.set('user-email', encodeURI(user.email || ''));
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
@@ -94,4 +103,4 @@ export const config = {
      */
     '/((?!_next/static|_next/image|favicon.ico).*)',
   ],
-}; 
+};

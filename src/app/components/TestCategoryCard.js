@@ -30,7 +30,6 @@ export default function TestCategoryCard({ category, collection, onClick }) {
           ) : (
             <Target className="w-8 h-8 text-green-500" />
           )}
-          <span className="text-2xl font-bold text-gray-700">∞</span>
         </div>
         <p className="text-gray-600 text-sm mb-4">
           Practice {category} tests to improve your skills

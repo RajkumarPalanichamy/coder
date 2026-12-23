@@ -389,7 +389,7 @@ export default function TestFlow() {
                 </div>
               ) : (
                 <>
-                  <div className="text-3xl font-bold text-blue-600 mb-1">{weeklyProgress.rank}</div>
+                  <div className="text-3xl font-bold text-blue-600 mb-1">{weeklyProgress.rank || '-'}</div>
                   <div className="text-sm text-blue-600 font-medium">Rank</div>
                 </>
               )}

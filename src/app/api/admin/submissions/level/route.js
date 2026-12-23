@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server';
 import connectDB from '../../../../../lib/mongodb';
 import User from '../../../../../models/User';
 import Problem from '../../../../../models/Problem';
-import { LevelSubmission } from '../../../../../models/Submission';
+import Submission, { LevelSubmission } from '../../../../../models/Submission';
 import { verifyAuth } from '../../../../../lib/auth';
-import { getLevelTimeUsed } from '../../../../../lib/levelSubmissionTime';
+import { getLevelTimeUsed, getLevelEffectiveStatus } from '../../../../../lib/levelSubmissionTime';
+import { summarizeLevel } from '../../../../../lib/submissionResult';
 import { getExistingUserIds } from '../../../../../lib/studentDataCleanup';
 
 export async function GET(request) {
@@ -19,8 +20,10 @@ export async function GET(request) {
 
     // Get query parameters
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '20');
+    // Without an explicit limit every record is returned: the admin table filters and
+    // exports in the browser, so a silent cap would drop rows from the Excel file.
+    const page = Math.max(parseInt(searchParams.get('page'), 10) || 1, 1);
+    const limit = Math.max(parseInt(searchParams.get('limit'), 10) || 0, 0);
     const skip = (page - 1) * limit;
 
     // Build filter
@@ -58,7 +61,7 @@ export async function GET(request) {
       })
       .populate({
         path: 'problemSubmissions.submission',
-        select: 'status score executionTime testCasesPassed totalTestCases'
+        select: 'status passFailStatus score executionTime testCasesPassed totalTestCases'
       })
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -66,8 +69,12 @@ export async function GET(request) {
       .lean();
 
     const currentTime = new Date();
+    const attemptNumbers = await getAttemptNumbers(levelSubmissions);
     const enrichedLevelSubmissions = levelSubmissions.map((ls) => ({
       ...ls,
+      ...summarizeLevel(ls),
+      attemptNumber: attemptNumbers.get(String(ls._id)) || 1,
+      status: getLevelEffectiveStatus(ls, currentTime),
       timeUsed: getLevelTimeUsed(ls, currentTime),
     }));
 
@@ -87,7 +94,7 @@ export async function GET(request) {
         page,
         limit,
         total,
-        totalPages: Math.ceil(total / limit)
+        totalPages: limit ? Math.ceil(total / limit) : 1
       }
     });
 
@@ -98,6 +105,24 @@ export async function GET(request) {
       { status: 500 }
     );
   }
+}
+
+// Numbers each student's sittings of the same level: 1 for the first, 2 for the next...
+async function getAttemptNumbers(levelSubmissions) {
+  const userIds = [...new Set(levelSubmissions.map((ls) => String(ls.user?._id)))];
+  const sittings = await LevelSubmission.find({ user: { $in: userIds } })
+    .select('user level category programmingLanguage')
+    .sort({ createdAt: 1 })
+    .lean();
+
+  const counts = new Map();
+  const numbers = new Map();
+  sittings.forEach((s) => {
+    const key = JSON.stringify([s.user, s.programmingLanguage, s.category, s.level]);
+    counts.set(key, (counts.get(key) || 0) + 1);
+    numbers.set(String(s._id), counts.get(key));
+  });
+  return numbers;
 }
 
 // DELETE endpoint to delete a level submission
@@ -118,11 +143,16 @@ export async function DELETE(request) {
 
     await connectDB();
 
-    const levelSubmission = await LevelSubmission.findByIdAndDelete(levelSubmissionId);
+    const levelSubmission = await LevelSubmission.findById(levelSubmissionId);
     
     if (!levelSubmission) {
       return NextResponse.json({ error: 'Submission not found' }, { status: 404 });
     }
+
+    // The answers belong to this attempt, so they go with it. Answers first: if this
+    // fails part-way the attempt is still listed and the delete can be retried.
+    await Submission.deleteMany({ levelSubmission: levelSubmission._id });
+    await levelSubmission.deleteOne();
 
     return NextResponse.json({ 
       message: 'Level submission deleted successfully',

@@ -26,6 +26,8 @@ function AdminStudentsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showBulkImportModal, setShowBulkImportModal] = useState(false);
   const [editingStudentId, setEditingStudentId] = useState(null);
@@ -59,6 +61,8 @@ function AdminStudentsContent() {
   const fetchStudents = async () => {
     setLoading(true);
     setError("");
+    // Never keep hidden rows selected: a bulk delete must only touch what is on screen.
+    setSelectedIds([]);
     try {
       const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
       if (search) params.set('search', search);
@@ -68,6 +72,8 @@ function AdminStudentsContent() {
       setStudents(data.students || []);
       setTotal(data.total || 0);
       setTotalPages(data.totalPages || 1);
+      // Deleting the last rows of the final page leaves it empty - step back.
+      if (page > (data.totalPages || 1)) setPage(data.totalPages || 1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -79,12 +85,41 @@ function AdminStudentsContent() {
     if (!confirm("Are you sure you want to delete this student?")) return;
     setDeletingId(id);
     try {
-      await fetch(`/api/admin/students/${id}`, { method: "DELETE", credentials: 'include' });
+      const res = await fetch(`/api/admin/students/${id}`, { method: "DELETE", credentials: 'include' });
+      if (!res.ok) throw new Error('Delete failed');
       fetchStudents();
     } catch {
       alert("Failed to delete student.");
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const allSelected = students.length > 0 && selectedIds.length === students.length;
+
+  const toggleSelected = (id) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]));
+  };
+
+  const handleBulkDelete = async () => {
+    const count = selectedIds.length;
+    const label = `${count} student${count === 1 ? '' : 's'}`;
+    if (!confirm(`Permanently delete ${label}? Their submissions and results will also be deleted. This cannot be undone.`)) return;
+    setBulkDeleting(true);
+    try {
+      const res = await fetch('/api/admin/students/bulk', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ ids: selectedIds }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to delete the selected students.');
+      fetchStudents();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -140,6 +175,7 @@ function AdminStudentsContent() {
               <li>Open <strong>Bulk Import</strong>, choose the saved file and enter a temporary password of at least 6 characters. Review the preview, then click <strong>Start Import</strong>.</li>
               <li>The result shows how many accounts were created and which rows were skipped. Existing emails are skipped. Click <strong>Done</strong> to refresh this list.</li>
               <li><strong>Add Student</strong> creates one account. <strong>Export Excel</strong> downloads students matching the current search.</li>
+              <li>To remove several students, tick their checkboxes and click <strong>Delete Selected</strong>. Their submissions are deleted too, and this cannot be undone.</li>
             </ol>
             <p className="mt-3 text-sm text-gray-600">Search using a student name or email. An admin account will not appear in this student list. Clear the search to see all students.</p>
           </details>
@@ -176,10 +212,37 @@ function AdminStudentsContent() {
             </div>
           ) : (
             <>
+              {selectedIds.length > 0 && (
+                <div className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+                  <span className="text-sm font-medium text-gray-900">{selectedIds.length} selected</span>
+                  <button
+                    type="button"
+                    onClick={handleBulkDelete}
+                    disabled={bulkDeleting}
+                    className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 flex items-center gap-2 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    {bulkDeleting ? 'Deleting...' : `Delete Selected (${selectedIds.length})`}
+                  </button>
+                  <button type="button" onClick={() => setSelectedIds([])} disabled={bulkDeleting} className="text-sm text-indigo-700 underline">
+                    Clear selection
+                  </button>
+                </div>
+              )}
               <div className="overflow-x-auto rounded shadow bg-white mt-4">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
+                      <th className="px-6 py-3 text-left">
+                        <input
+                          type="checkbox"
+                          aria-label="Select all students on this page"
+                          checked={allSelected}
+                          disabled={bulkDeleting}
+                          onChange={() => setSelectedIds(allSelected ? [] : students.map((student) => student._id))}
+                          className="w-4 h-4"
+                        />
+                      </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
@@ -189,6 +252,16 @@ function AdminStudentsContent() {
                   <tbody className="bg-white divide-y divide-gray-100">
                     {students.map((student) => (
                       <tr key={student._id} className="hover:bg-indigo-50 transition-colors">
+                        <td className="px-6 py-4">
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${student.firstName} ${student.lastName}`}
+                            checked={selectedIds.includes(student._id)}
+                            disabled={bulkDeleting}
+                            onChange={() => toggleSelected(student._id)}
+                            className="w-4 h-4"
+                          />
+                        </td>
                         <td className="px-6 py-4 text-black font-medium">{student.firstName} {student.lastName}</td>
                         <td className="px-6 py-4 text-gray-700">{student.email}</td>
                         <td className="px-6 py-4">

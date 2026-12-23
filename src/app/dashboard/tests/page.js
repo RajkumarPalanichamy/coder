@@ -232,7 +232,7 @@ export default function TestListPage() {
                 </div>
               ) : (
                 <>
-                  <div className="text-3xl font-bold text-orange-600 mb-1">{weeklyProgress.rank}</div>
+                  <div className="text-3xl font-bold text-orange-600 mb-1">{weeklyProgress.rank || '-'}</div>
                   <div className="text-sm text-orange-600 font-medium">Rank</div>
                 </>
               )}
@@ -418,7 +418,6 @@ export default function TestListPage() {
                       <div className="text-gray-600 mb-4 line-clamp-2 min-h-[40px] whitespace-pre-wrap">{test.description}</div>
                       <div className="flex items-center justify-between mb-3">
                         <Target className="w-8 h-8 text-purple-500" />
-                        <span className="text-2xl font-bold text-gray-700">∞</span>
                       </div>
                       <p className="text-gray-600 text-sm mb-4">
                         Problems available at this level

@@ -4,6 +4,9 @@ import MCQ from '@/models/MCQ';
 import { getUserFromRequest, requireAdmin } from '@/lib/auth';
 
 export async function GET(req, { params }) {
+  if (getUserFromRequest(req)?.role !== 'admin') {
+    return NextResponse.json({ error: 'Admin access required' }, { status: 401 });
+  }
   await dbConnect();
   const { id } = await params;
   const mcq = await MCQ.findById(id);

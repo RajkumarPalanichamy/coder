@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
+import { verifyAuth } from '@/lib/auth';
 import * as XLSX from 'xlsx';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
 
 export async function GET(request) {
   try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectDB();
 
     const { searchParams } = new URL(request.url);

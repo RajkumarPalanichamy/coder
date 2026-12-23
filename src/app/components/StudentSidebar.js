@@ -31,6 +31,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import StudentProfileCard from './StudentProfileCard';
+import BrandWordmark from './BrandWordmark';
 
 const navItems = [
   { 
@@ -304,7 +305,7 @@ export default function StudentSidebar({ onLogout }) {
         <div className="sticky top-0 z-10 flex items-center justify-center md:justify-start h-20 px-6 border-b border-gray-200 bg-white">
           <Image src="/logo.jpg" alt="Logo" width={40} height={40} className="h-10 w-10 rounded-lg shadow-lg" />
           {!isCollapsed && (
-            <span className="hidden md:inline ml-3 text-xl font-bold tracking-tight"><span className="text-green-600">Zenith</span> <span className="text-blue-700">Mentor</span></span>
+            <BrandWordmark className="hidden md:inline ml-3 text-xl tracking-tight" />
           )}
         </div>
 

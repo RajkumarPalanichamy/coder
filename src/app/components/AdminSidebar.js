@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
+import BrandWordmark from './BrandWordmark';
 
 const navItems = [
   { 
@@ -39,7 +40,7 @@ const navItems = [
     description: 'Coding challenges'
   },
   { 
-    label: 'Apptitude', 
+    label: 'Aptitude', 
     href: '/admin/tests', 
     icon: ListChecks,
     description: 'Tests and assessments'
@@ -86,9 +87,9 @@ export default function AdminSidebar({ onLogout }) {
   return (
     <aside className="sticky top-0 h-screen w-20 md:w-64 bg-white shadow-xl flex flex-col z-30 transition-all duration-200">
       {/* Logo / App Name */}
-      <div className="flex items-center justify-center md:justify-start h-20 px-6 border-b border-gray-100 bg-gradient-to-r from-indigo-600 to-indigo-700">
+      <div className="flex items-center justify-center md:justify-start h-20 px-6 border-b border-gray-200 bg-white">
         <Image src="/logo.jpg" alt="Logo" width={40} height={40} className="rounded-lg shadow-lg" />
-        <span className="hidden md:inline ml-3 text-xl font-bold text-white tracking-tight">Zenith Mentor</span>
+        <BrandWordmark className="hidden md:inline ml-3 text-xl tracking-tight" />
       </div>
       
       {/* Admin Badge */}
@@ -121,7 +122,7 @@ export default function AdminSidebar({ onLogout }) {
                     <Icon className={`h-5 w-5 ${isActive ? 'text-indigo-600' : 'text-gray-400 group-hover:text-indigo-600'}`} />
                     <div className="hidden md:block flex-1">
                       <span>{label}</span>
-                      <p className="text-xs text-gray-500 mt-1 font-normal">{description}</p>
+                      <p className="text-xs text-gray-500 mt-1">{description}</p>
                     </div>
                     <ChevronRight className={`hidden md:block h-4 w-4 ml-auto transition-transform duration-200
                       ${isActive ? 'text-indigo-600 translate-x-0' : 'text-gray-300 -translate-x-2 group-hover:translate-x-0 group-hover:text-indigo-600'}

@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { CheckCircle, Clock } from 'lucide-react';
 import { formatQuestionText } from '@/lib/formatQuestionText';
 import useTestProctoring from '@/lib/useTestProctoring';
+import NetworkStatus from './NetworkStatus';
 
 const TERMINATION_MESSAGES = {
   exited_fullscreen: 'You left fullscreen mode, so the attempt was ended and your answers were submitted automatically.',
@@ -351,6 +352,10 @@ export default function ProfessionalTestTaking({ test, onSubmit, onAbandon }) {
           </div>
         </div>
 
+        <div className="bg-white border-t border-gray-200 px-6 py-3 flex justify-end flex-shrink-0">
+          <NetworkStatus />
+        </div>
+
         {confirmSubmitModal}
         {fullscreenGate}
         {terminationOverlay}
@@ -476,7 +481,7 @@ export default function ProfessionalTestTaking({ test, onSubmit, onAbandon }) {
           <button
             onClick={handleNext}
             disabled={currentQuestion === totalQuestions - 1}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
           >
             Next
           </button>
@@ -490,6 +495,7 @@ export default function ProfessionalTestTaking({ test, onSubmit, onAbandon }) {
           >
             Review &amp; Submit
           </button>
+          <NetworkStatus />
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import { Star, Award, Briefcase, Code, Users, Mic, BarChart, Cloud, Shield, Cpu, Bot, Database, Laptop, PenTool, GitBranch } from 'lucide-react';
+import BrandWordmark from './BrandWordmark';
 
 const ZenithMentorPromotion = () => {
   const modules = [
@@ -79,7 +80,7 @@ const ZenithMentorPromotion = () => {
   return (
     <div className="bg-white rounded-2xl shadow-lg p-8 my-8">
       <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold"><span className="text-green-600">Zenith</span> <span className="text-blue-700">Mentor</span></h1>
+        <h1 className="text-4xl"><BrandWordmark /></h1>
         <p className="text-lg text-gray-600 mt-2">Your Gateway to a Your Career Potential!</p>
       </div>
 

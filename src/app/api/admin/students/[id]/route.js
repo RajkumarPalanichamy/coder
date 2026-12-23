@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
+import { verifyAuth } from '@/lib/auth';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
 import { deleteStudentAndAllData } from '@/lib/studentDataCleanup';
 
 export async function GET(request, { params }) {
   try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectDB();
     const { id } = await params;
     const student = await User.findById(id).select('-password');
@@ -19,6 +25,11 @@ export async function GET(request, { params }) {
 
 export async function PUT(request, { params }) {
   try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectDB();
     const { id } = await params;
     const body = await request.json();
@@ -43,6 +54,11 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
   try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectDB();
     const { id } = await params;
     const student = await User.findById(id);

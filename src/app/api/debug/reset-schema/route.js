@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
+import { verifyAuth } from '@/lib/auth';
 import connectDB from '@/lib/mongodb';
 import Submission, { LevelSubmission } from '@/models/Submission';
 
 export async function POST(request) {
   try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectDB();
     
     // First, let's try to migrate existing data to add passFailStatus field

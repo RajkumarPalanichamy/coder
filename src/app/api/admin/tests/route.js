@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Test from '@/models/Test';
-import { getUserFromRequest, requireAdmin } from '@/lib/auth';
+import { getUserFromRequest, requireAdmin, verifyAuth } from '@/lib/auth';
 import { resolveCanonicalCollection } from '@/lib/collections';
 
 export async function GET(req) {
+  const authResult = await verifyAuth(req, true);
+  if (!authResult.isValid) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   await dbConnect();
   const { searchParams } = new URL(req.url);
   const language = searchParams.get('language');

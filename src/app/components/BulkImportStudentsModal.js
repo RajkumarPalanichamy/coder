@@ -200,8 +200,8 @@ export default function BulkImportStudentsModal({ onClose, onImported }) {
                 </button>
               </div>
               <p className="mt-1 text-xs text-gray-500">
-                Every student created from this file will get this password. They can change it later from
-                their profile.
+                Every student created from this file will get this password. You can change it
+                for a student later from the Students page.
               </p>
             </div>
 

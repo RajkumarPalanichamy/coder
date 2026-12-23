@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BrandLogo from '@/app/components/BrandLogo';
+import { isSolved, resolveProblemStatus } from '@/lib/submissionResult';
 import { 
   Clock, 
   User, 
@@ -37,16 +38,20 @@ export default function AdminRecentActivity() {
       
       // Add submissions
       submissionsData.submissions?.forEach(sub => {
+        const solved = isSolved(sub);
+        const notRun = resolveProblemStatus(sub) === 'not_run';
         activities.push({
           id: sub._id,
           type: 'submission',
           title: `${sub.user?.firstName} ${sub.user?.lastName} submitted ${sub.problem?.title}`,
           description: `${sub.problem?.category} - ${sub.problem?.difficulty}`,
-          status: sub.isCorrect ? 'success' : 'error',
+          status: solved ? 'success' : notRun ? 'default' : 'error',
           timestamp: sub.submittedAt || sub.createdAt,
           user: sub.user,
           problem: sub.problem,
-          isCorrect: sub.isCorrect,
+          resultLabel: solved ? 'Correct' : notRun ? 'Not Run' : 'Incorrect',
+          isCorrect: solved,
+          levelSubmissionId: sub.levelSubmission,
           language: sub.problem?.programmingLanguage
         });
       });
@@ -114,7 +119,11 @@ export default function AdminRecentActivity() {
 
   const handleViewDetails = (activity) => {
     if (activity.type === 'submission') {
-      router.push(`/admin/submissions/level/${activity.id}`);
+      router.push(
+        activity.levelSubmissionId
+          ? `/admin/submissions/level/${activity.levelSubmissionId}`
+          : '/admin/submissions'
+      );
     } else if (activity.type === 'student') {
       router.push(`/admin/students?edit=${activity.id}`);
     }
@@ -195,7 +204,7 @@ export default function AdminRecentActivity() {
                     <span className={`text-xs px-2 py-1 rounded-full ${
                       activity.isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                     }`}>
-                      {activity.isCorrect ? 'Correct' : 'Incorrect'}
+                      {activity.resultLabel}
                     </span>
                     {activity.problem?.difficulty && (
                       <span className={`text-xs px-2 py-1 rounded-full ${

@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
+import { verifyAuth } from '@/lib/auth';
 import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
 import Problem from '@/models/Problem';
 import Submission from '@/models/Submission';
 import { dropOrphanedDocs } from '@/lib/studentDataCleanup';
 
-export async function GET() {
+export async function GET(request) {
   try {
+    const authResult = await verifyAuth(request, true);
+    if (!authResult.isValid) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectDB();
     const submissions = await Submission.find({})
       .populate('user', 'firstName lastName email username')
